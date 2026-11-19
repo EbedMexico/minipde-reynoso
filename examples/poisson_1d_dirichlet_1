@@ -1,0 +1,118 @@
+import numpy as np
+import matplotlib.pyplot as plt
+
+def _grid(x):
+    x = np.asarray(x, float)
+    if x.ndim != 1 or x.size < 3 or not np.all(np.isfinite(x)):
+        raise ValueError("invalid grid")
+
+    dx = np.diff(x)
+    if np.any(dx <= 0) or not np.allclose(dx, dx[0], rtol=1e-12, atol=1e-14):
+        raise ValueError("uniform grid required")
+
+    return x, float(dx[0])
+
+
+def assemble_poisson_1d(x, source, left=0.0, right=1.0):
+    x, h = _grid(x)
+    f = np.asarray(source(x), float)
+
+    if f.shape != x.shape or not np.all(np.isfinite(f)):
+        raise ValueError("source(x) must match x")
+
+    n = x.size
+    A = np.zeros((n, n))
+    b = np.zeros(n)
+
+    A[0, 0] = A[-1, -1] = 1
+    b[0] = left
+    b[-1] = right
+
+    i = np.arange(1, n-1)
+
+    A[i, i-1] = -1
+    A[i, i] = 2
+    A[i, i+1] = -1
+
+    b[1:-1] = h*h*f[1:-1]
+
+    return A, b
+
+
+def solve_poisson_1d(x, source, left=0.0, right=1.0):
+    A, b = assemble_poisson_1d(x, source, left, right)
+    return np.linalg.solve(A, b)
+
+
+def residual_norm(A, u, b):
+    return float(np.linalg.norm(np.asarray(A) @ np.asarray(u) - np.asarray(b), ord=np.inf))
+
+
+# ==========================================
+# PARÁMETROS
+# ==========================================
+
+N = 10
+x = np.linspace(0, 1, N+1)
+
+# Término fuente: -u''(x) = 1
+source = lambda x: np.ones_like(x)
+
+# ==========================================
+# SOLUCIÓN NUMÉRICA
+# ==========================================
+
+A, b = assemble_poisson_1d(x, source, left=0.0, right=1.0)
+
+u = solve_poisson_1d(x, source, left=0.0, right=1.0)
+
+# ==========================================
+# SOLUCIÓN EXACTA
+# ==========================================
+
+u_exact = -0.5*x**2 + 1.5*x
+
+# ==========================================
+# CÁLCULO DEL ERROR
+# ==========================================
+
+error = np.abs(u - u_exact)
+
+print("Solución numérica:", u)
+print("Solución exacta:", u_exact)
+print("Error máximo:", np.max(error))
+print("Norma del residuo:", residual_norm(A, u, b))
+
+
+# ==========================================
+# GRÁFICAS
+# ==========================================
+
+plt.figure(figsize=(10, 4))
+
+# Gráfica 1: Solución numérica vs exacta
+plt.subplot(1, 2, 1)
+
+plt.plot(x, u, 'bo-', label='Solución numérica')
+plt.plot(x, u_exact, 'r--', label='Solución exacta')
+
+plt.xlabel('x')
+plt.ylabel('u(x)')
+plt.title('Solución de Poisson 1D')
+plt.legend()
+plt.grid(True)
+
+
+# Gráfica 2: Error absoluto
+plt.subplot(1, 2, 2)
+
+plt.plot(x, error, 'go-', label='Error absoluto')
+
+plt.xlabel('x')
+plt.ylabel('Error absoluto')
+plt.title('Error de la solución numérica')
+plt.legend()
+plt.grid(True)
+
+plt.tight_layout()
+plt.show()
