@@ -71,3 +71,26 @@ python examples/nonlinear_system_demo.py
 python examples/nonlinear_poisson_1d.py
 python -m pytest -q
 ```
+
+## Actividad 1 - Difusión estacionaria
+
+Implementación modular de `-(k(x) u'(x))' = q(x)` en `[0, L]` con
+condición de Dirichlet en `x=0` y Robin en `x=L`. Las interfaces usan media
+armónica y el sistema tridiagonal puede resolverse por Thomas, NumPy o SciPy.
+
+Ejecute:
+
+```powershell
+python -m pip install -e ".[dev]"
+python -m pytest -q
+python examples/activity1_diffusion.py
+```
+
+El ejemplo genera:
+
+- `reports/actividad1_results.csv`;
+- `figures/actividad1_solucion_manufacturada.png`;
+- `figures/actividad1_convergencia.png`;
+- `figures/actividad1_caso_fisico.png`.
+
+Las pruebas específicas están en `tests/test_diffusion_stationary.py`.
