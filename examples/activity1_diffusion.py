@@ -110,7 +110,6 @@ def run_manufactured():
     ax.legend()
     fig.tight_layout()
     fig.savefig(figures / "actividad1_solucion_manufacturada.png", dpi=180)
-    plt.close(fig)
 
     fig, ax = plt.subplots(figsize=(7.2, 4.8))
     ax.loglog(hs, linf_errors, "o-", label=r"$L^\infty$")
@@ -119,13 +118,12 @@ def run_manufactured():
     scale = linf_errors[0] / hs[0] ** 2
     ax.loglog(h_ref, scale * h_ref**2, "--", label=r"$O(h^2)$")
     ax.set_xlabel("Paso de malla h (m)")
-    ax.set_ylabel("Error")
+    ax.set_ylabel("Error de temperatura (K)")
     ax.set_title("Convergencia del caso manufacturado")
     ax.grid(True, which="both", alpha=0.3)
     ax.legend()
     fig.tight_layout()
     fig.savefig(figures / "actividad1_convergencia.png", dpi=180)
-    plt.close(fig)
 
     return sizes, hs, linf_errors, l2_errors, residuals, balances
 
@@ -152,7 +150,6 @@ def run_physical_case():
         / "actividad1_caso_fisico.png",
         dpi=180,
     )
-    plt.close(fig)
 
 
 if __name__ == "__main__":
@@ -161,3 +158,4 @@ if __name__ == "__main__":
     print("N,h,ErrorLinf,ErrorL2,Residuo,Balance")
     for row in zip(sizes, hs, linf, l2, residuals, balances):
         print(",".join(f"{value:.6e}" for value in row))
+    plt.show()

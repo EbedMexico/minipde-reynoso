@@ -39,11 +39,14 @@ python -m venv .venv
 .venv\Scripts\Activate.ps1
 python -m pip install -e ".[dev]"
 python -m pytest -q
+```
 
 ## Ejemplos
+
 ```powershell
 python examples/cancellation_demo.py
 python examples/derivative_convergence.py
+```
 
 ### v0.2
 Operadores de diferencias finitas de segundo orden. Ejecute `python examples/derivative_convergence.py`.
@@ -92,5 +95,8 @@ El ejemplo genera:
 - `figures/actividad1_solucion_manufacturada.png`;
 - `figures/actividad1_convergencia.png`;
 - `figures/actividad1_caso_fisico.png`.
+
+Al ejecutar el script, las tres figuras también se muestran en ventanas
+interactivas. Cierra las ventanas para que finalice el programa.
 
 Las pruebas específicas están en `tests/test_diffusion_stationary.py`.
